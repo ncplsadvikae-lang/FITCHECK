@@ -68,7 +68,8 @@ export default function App() {
       setResult(evaluation);
     } catch (err) {
       console.error(err);
-      setError("Failed to evaluate candidate. Please try again.");
+      const message = err instanceof Error ? err.message : "Failed to evaluate candidate.";
+      setError(`${message} Please ensure your GEMINI_API_KEY is correctly set in Vercel environment variables.`);
     } finally {
       setIsEvaluating(false);
     }
