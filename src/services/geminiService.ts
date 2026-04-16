@@ -36,7 +36,8 @@ export async function parseResume(text: string): Promise<ParsedResume> {
   });
 
   if (!response.ok) {
-    throw new Error("Failed to parse resume");
+    const errorData = await response.json().catch(() => ({}));
+    throw new Error(errorData.error || "Failed to parse resume");
   }
 
   return response.json();
@@ -62,7 +63,8 @@ export async function evaluateCandidate(
   });
 
   if (!response.ok) {
-    throw new Error("Failed to evaluate candidate");
+    const errorData = await response.json().catch(() => ({}));
+    throw new Error(errorData.error || "Failed to evaluate candidate");
   }
 
   return response.json();

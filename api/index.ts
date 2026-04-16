@@ -45,6 +45,11 @@ app.post("/api/parse-resume", async (req, res) => {
   const { text } = req.body;
   if (!text) return res.status(400).json({ error: "Text is required" });
 
+  if (!process.env.GEMINI_API_KEY) {
+    console.error("GEMINI_API_KEY is missing");
+    return res.status(500).json({ error: "GEMINI_API_KEY is not configured in Vercel environment variables." });
+  }
+
   try {
     const prompt = `
       Extract professional details from the following resume text and organize them into four categories:
@@ -77,15 +82,24 @@ app.post("/api/parse-resume", async (req, res) => {
       },
     });
 
-    res.json(JSON.parse(response.text || "{}"));
+    if (!response.text) {
+      throw new Error("AI response was empty");
+    }
+
+    res.json(JSON.parse(response.text));
   } catch (error) {
     console.error("Error parsing resume:", error);
-    res.status(500).json({ error: "Failed to parse resume" });
+    res.status(500).json({ error: error instanceof Error ? error.message : "Failed to parse resume" });
   }
 });
 
 app.post("/api/evaluate", async (req, res) => {
   const { skills, experience, education, certifications, jobDescription } = req.body;
+
+  if (!process.env.GEMINI_API_KEY) {
+    console.error("GEMINI_API_KEY is missing");
+    return res.status(500).json({ error: "GEMINI_API_KEY is not configured in Vercel environment variables." });
+  }
 
   try {
     const prompt = `
@@ -200,10 +214,14 @@ app.post("/api/evaluate", async (req, res) => {
       },
     });
 
-    res.json(JSON.parse(response.text || "{}"));
+    if (!response.text) {
+      throw new Error("AI response was empty");
+    }
+
+    res.json(JSON.parse(response.text));
   } catch (error) {
     console.error("Error evaluating candidate:", error);
-    res.status(500).json({ error: "Failed to evaluate candidate" });
+    res.status(500).json({ error: error instanceof Error ? error.message : "Failed to evaluate candidate" });
   }
 });
 
