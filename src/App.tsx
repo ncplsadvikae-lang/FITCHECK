@@ -68,7 +68,12 @@ export default function App() {
       setResult(evaluation);
     } catch (err) {
       console.error(err);
-      setError("Failed to evaluate candidate. Please try again.");
+      const errorMessage = err instanceof Error ? err.message : "";
+      if (errorMessage.includes("quota") || errorMessage.includes("429") || errorMessage.includes("RESOURCE_EXHAUSTED")) {
+        setError("AI Quota exceeded. Please wait a moment and try again, or check your API limits.");
+      } else {
+        setError("Failed to evaluate candidate. Please try again.");
+      }
     } finally {
       setIsEvaluating(false);
     }
@@ -116,7 +121,12 @@ export default function App() {
       setCertifications(parsed.certifications);
     } catch (err) {
       console.error(err);
-      setError(err instanceof Error ? err.message : "Failed to process file.");
+      const errorMessage = err instanceof Error ? err.message : "";
+      if (errorMessage.includes("quota") || errorMessage.includes("429") || errorMessage.includes("RESOURCE_EXHAUSTED")) {
+        setError("AI Quota exceeded during extraction. Please wait a moment and try again.");
+      } else {
+        setError(err instanceof Error ? err.message : "Failed to process file.");
+      }
     } finally {
       setIsUploading(false);
     }
